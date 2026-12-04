@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GRIDMIND</string>
+    <string name="app_subtitle">Your Personal AI Excel</string>
+    <string name="status_online">AI Online</string>
+    <string name="status_offline">Offline Mode</string>
+    <string name="formula_placeholder">Enter value or =SUM(A1:A5)</string>
+    <string name="ai_prompt_placeholder">Ask GRIDMIND AI about your sheet...</string>
+</resources>

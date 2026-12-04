@@ -1,0 +1,119 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 200 &&
+        (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+        data.preferredLanguage is string && data.preferredLanguage in ['en', 'gu', 'hi'] &&
+        data.cloudSyncEnabled is bool &&
+        data.reducedMotion is bool &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidFolder(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        data.colorHex is string && data.colorHex.size() >= 1 && data.colorHex.size() <= 16 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCloudWorkbook(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        (!('folderId' in data) || (data.folderId is string && data.folderId.size() <= 128)) &&
+        data.sector is string && data.sector.size() >= 1 && data.sector.size() <= 60 &&
+        data.favorite is bool &&
+        data.sheetCount is int && data.sheetCount >= 1 && data.sheetCount <= 50 &&
+        data.sheetNames is list && data.sheetNames.size() >= 1 && data.sheetNames.size() <= 50 &&
+        data.sheetNames[0] is string &&
+        data.payloadData is string && data.payloadData.size() >= 2 && data.payloadData.size() <= 800000 &&
+        data.deviceUpdatedMs is int && data.deviceUpdatedMs >= 0 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) && isValidId(userId) &&
+        incoming().keys().hasAll(['userId', 'displayName', 'email', 'preferredLanguage', 'cloudSyncEnabled', 'reducedMotion', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'displayName', 'email', 'photoUrl', 'preferredLanguage', 'cloudSyncEnabled', 'reducedMotion', 'createdAt', 'updatedAt']) &&
+        isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) && isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'photoUrl', 'preferredLanguage', 'cloudSyncEnabled', 'reducedMotion', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /folders/{folderId} {
+        allow get: if isOwner(userId) && isValidId(folderId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) && isValidId(folderId) &&
+          incoming().keys().hasAll(['userId', 'name', 'colorHex', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'name', 'colorHex', 'createdAt', 'updatedAt']) &&
+          isValidFolder(incoming(), userId);
+
+        allow update: if isOwner(userId) && isValidId(folderId) &&
+          isValidFolder(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'colorHex', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(folderId);
+      }
+
+      match /workbooks/{workbookId} {
+        allow get: if isOwner(userId) && isValidId(workbookId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) && isValidId(workbookId) &&
+          incoming().keys().hasAll(['userId', 'name', 'sector', 'favorite', 'sheetCount', 'sheetNames', 'payloadData', 'deviceUpdatedMs', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'name', 'folderId', 'sector', 'favorite', 'sheetCount', 'sheetNames', 'payloadData', 'deviceUpdatedMs', 'createdAt', 'updatedAt']) &&
+          isValidCloudWorkbook(incoming(), userId);
+
+        allow update: if isOwner(userId) && isValidId(workbookId) &&
+          isValidCloudWorkbook(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'folderId', 'sector', 'favorite', 'sheetCount', 'sheetNames', 'payloadData', 'deviceUpdatedMs', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(workbookId);
+      }
+    }
+  }
+}

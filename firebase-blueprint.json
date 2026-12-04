@@ -1,0 +1,169 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private personal workspace profile and user preferences.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Google account display name."
+        },
+        "email": {
+          "type": "string",
+          "description": "Google account email address."
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Optional Google profile photo URL."
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "enum": ["en", "gu", "hi"],
+          "description": "Selected UI language code."
+        },
+        "cloudSyncEnabled": {
+          "type": "boolean",
+          "description": "Explicit user consent for cloud backup and cross-device sync."
+        },
+        "reducedMotion": {
+          "type": "boolean",
+          "description": "Accessibility reduced-motion preference."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "email",
+        "preferredLanguage",
+        "cloudSyncEnabled",
+        "reducedMotion",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WorkspaceFolder": {
+      "title": "WorkspaceFolder",
+      "description": "Personal folder for organizing user spreadsheets.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "name": {
+          "type": "string",
+          "description": "Folder name."
+        },
+        "colorHex": {
+          "type": "string",
+          "description": "Hex accent color string."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "name", "colorHex", "createdAt", "updatedAt"]
+    },
+    "CloudWorkbook": {
+      "title": "CloudWorkbook",
+      "description": "User-consented cloud backup of a multi-sheet spreadsheet workbook.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "name": {
+          "type": "string",
+          "description": "Workbook display name."
+        },
+        "folderId": {
+          "type": "string",
+          "description": "Optional parent folder document ID."
+        },
+        "sector": {
+          "type": "string",
+          "description": "Industry sector tag."
+        },
+        "favorite": {
+          "type": "boolean",
+          "description": "Whether workbook is starred as favorite."
+        },
+        "sheetCount": {
+          "type": "integer",
+          "description": "Number of worksheets."
+        },
+        "sheetNames": {
+          "type": "array",
+          "description": "List of worksheet names."
+        },
+        "payloadData": {
+          "type": "string",
+          "description": "Serialized workbook sheets, formatting, charts, and formulas."
+        },
+        "deviceUpdatedMs": {
+          "type": "integer",
+          "description": "Client modification epoch milliseconds."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "sector",
+        "favorite",
+        "sheetCount",
+        "sheetNames",
+        "payloadData",
+        "deviceUpdatedMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and workspace preferences."
+    },
+    "/users/{userId}/folders/{folderId}": {
+      "schema": { "$ref": "#/entities/WorkspaceFolder" },
+      "description": "User-owned folders for organizing spreadsheets."
+    },
+    "/users/{userId}/workbooks/{workbookId}": {
+      "schema": { "$ref": "#/entities/CloudWorkbook" },
+      "description": "User-owned cloud-backed spreadsheet workbooks."
+    }
+  }
+}

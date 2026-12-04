@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<resources>
+    <string name="firestore_database_id" translatable="false">ai-studio-android-gridmind-dfdca6b3-6b8f-47d2-a02a-186bb2935c81</string>
+    <string name="recaptcha_site_key" translatable="false">6Le3LT8uAAAAAGv1by7_te8DMnJHLoHa7QfrSM1X</string>
+</resources>

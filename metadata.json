@@ -1,0 +1,6 @@
+{
+  "name": "GRIDMIND",
+  "description": "Your Personal AI Excel — dark neon-lime mobile spreadsheet with offline local saving, formula engine, XLSX/CSV import-export, charts, and Gemini AI assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
