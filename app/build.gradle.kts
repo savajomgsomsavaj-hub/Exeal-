@@ -33,7 +33,8 @@ android {
       keyPassword = System.getenv("KEY_PASSWORD")
     }
     
-  }
+  }  create("debugConfig")
+
 
   buildTypes {
     release {
