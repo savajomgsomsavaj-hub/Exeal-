@@ -30,10 +30,10 @@ android {
       storeFile = file(keystorePath)
       storePassword = System.getenv("STORE_PASSWORD")
       keyAlias = "upload"
-      keyPassword = System.getenv("KEY_PASSWORD")
+     keyPassword = System.getenv("KEY_PASSWORD")
     }
     
-  }  create("debugConfig")
+  }  
 
 
   buildTypes {
